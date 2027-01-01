@@ -69,6 +69,8 @@ var cases = [
 	# Mixed indentation, in one line and across the file.
 	["func f():\n\tif 1:\n\t    pass\n", INVALID, 3, MIXED],
 	["func f():\n\tpass\nfunc g():\n    pass\n", INVALID, 4, MIXED],
+	# Two tabs are not less than four spaces, so the header is not blamed.
+	["func f():\n    if 1:\n\t\tpass\n", INVALID, 3, MIXED],
 	# Indentation that does not fit the open blocks.
 	["func f():\n\t\tpass\n\tpass\n", INVALID, 3, BAD_DEDENT],
 	["func f():\n\tpass\n\t\tpass\n", INVALID, 3, UNEXPECTED_INDENT],
@@ -96,6 +98,8 @@ var precedence_cases = [
 	["func f(x):\n\tif x: x = \\\n\t\t[\n\t\t]\n", UNSUPPORTED, 2, COMPOUND],
 	["func () \\\n\t\t: pass\n", UNSUPPORTED, 1, INCOMPLETE_FUNCTION],
 	["var f = func(g = func(): return 1) \\\n\t\t: return g\n", UNSUPPORTED, 1, ONE_LINE_LAMBDA],
+	# The colon after the semicolon belongs to the variable, not to the function.
+	["@abstract func f() -> int; \\\n\tvar a: int\n", UNSUPPORTED, 1, INCOMPLETE_FUNCTION],
 	# An unfinished statement is not blamed for what the string error hides.
 	['func f() \\\n\t"a\n', INVALID, 2, UNTERMINATED],
 	['var a = max(1, \\\n\t"a\n', INVALID, 2, UNTERMINATED],
