@@ -174,7 +174,7 @@ func _check_statement(statement: InstrumentationLogicalStatement) -> void:
 		_fail_at(REASON_BRACKET_CONTINUATION, statement.open_bracket_line())
 	_fail_at(REASON_ONE_LINE_COMPOUND, statement.one_line_compound_line())
 	_fail_at(REASON_ONE_LINE_LAMBDA, statement.one_line_lambda_line())
-	if _error == null and statement.is_incomplete_function():
+	if is_complete and statement.open_bracket_line() == 0 and statement.is_incomplete_function():
 		_fail(REASON_INCOMPLETE_FUNCTION, statement.first_line)
 
 
