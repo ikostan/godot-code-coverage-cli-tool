@@ -130,7 +130,7 @@ CoverageCollector.record("{path}", {line})
 
 #### 3.4 `emit_function_metadata`
 
-- `true` → `functions` lists the named functions and methods of the source (§7).
+- `true` → `functions` lists the named functions and methods of the source (§7). A named lambda is not listed in `functions`.
 - `false` → function metadata extraction is bypassed, and `functions` is an empty array.
 
 The `functions` field is always present in a successful `InstrumentationResult`, whatever this flag's value.
@@ -466,6 +466,7 @@ The corpus defaults differ from the Contract §3 defaults in two fields:
 - §4.2: fixed outcomes for functions without a body, blocks after a semicolon, several simple statements on one line, and blank or comment lines inside a backslash continuation.
 - §4.2: an indent that no header opens, and a header with no indented body, return `INVALID_SOURCE`.
 - §8: the new refusals belong to the block-tracker stage.
+- §3.4: a named lambda is not listed in `functions`.
 
 The seed corpus sources, line numbers and classifications are unchanged.
 
