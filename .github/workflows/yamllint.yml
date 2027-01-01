@@ -5,7 +5,7 @@ on:  # yamllint disable-line rule:truthy
   workflow_call:
     inputs:
       config-path:
-        description: "A folder name to run tests on"
+        description: "Files or folders to lint"
         required: true
         type: "string"
 
@@ -51,4 +51,4 @@ jobs:
 
       - name: "Analysing YML Files"
         run: |
-          python -m yamllint -c .yamllint.yaml ${{ inputs.config-path }}
+          python -m yamllint --strict -c .yamllint.yaml ${{ inputs.config-path }}

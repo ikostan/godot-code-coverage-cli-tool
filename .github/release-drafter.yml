@@ -10,64 +10,77 @@ commitish: "main"
 include-pre-releases: true
 
 categories:
+  # Pull requests with this label are left out of the release notes.
+  - type: "pre-exclude"
+    when:
+      labels:
+        - "skip-changelog"
   - title: "🚀 Features"
-    labels:
-      - "feature"
-      - "enhancement"
+    when:
+      labels:
+        - "feature"
+        - "enhancement"
   - title: "🐛 Bug Fixes"
-    labels:
-      - "fix"
-      - "bug"
-      - "bugfix"
+    when:
+      labels:
+        - "fix"
+        - "bug"
+        - "bugfix"
   - title: "📚 Documentation"
-    labels:
-      - "docs"
-      - "documentation"
+    when:
+      labels:
+        - "docs"
+        - "documentation"
   # Merged from two overlapping categories (this project's "CI / Tooling"
   # and the other project's "Maintenance") into one, so a PR can't land in
   # the "wrong" one depending on which label was applied.
   - title: "🧰 Maintenance & Tooling"
-    labels:
-      - "ci"
-      - "workflow"
-      - "chore"
-      - "setup"
-      - "tools"
-      - "CI/CD"
+    when:
+      labels:
+        - "ci"
+        - "workflow"
+        - "chore"
+        - "setup"
+        - "tools"
+        - "CI/CD"
   - title: "🧪 Tests"
-    labels:
-      - "test"
-      - "tests"
+    when:
+      labels:
+        - "test"
+        - "tests"
   - title: "📋 Tasks"
-    labels:
-      - "task"
+    when:
+      labels:
+        - "task"
+  # Labels that only decide the version bump. The highest bump wins, and
+  # a release with no match is a patch.
+  - type: "version-resolver"
+    semver-increment: "major"
+    when:
+      labels:
+        - "major"
+        - "breaking"
+  - type: "version-resolver"
+    semver-increment: "minor"
+    when:
+      labels:
+        - "minor"
+        - "feature"
+        - "enhancement"
+  - type: "version-resolver"
+    semver-increment: "patch"
+    when:
+      labels:
+        - "patch"
+        - "fix"
+        - "bug"
+        - "chore"
+        - "docs"
+        - "ci"
 
 change-template: "- $TITLE @$AUTHOR (#$NUMBER)"
-change-title-escapes: '\<*_&#@'
+change-title-escapes: "\\<*_&#@"
 no-changes-template: "- No changes"
-
-version-resolver:
-  major:
-    labels:
-      - "major"
-      - "breaking"
-  minor:
-    labels:
-      - "minor"
-      - "feature"
-      - "enhancement"
-  patch:
-    labels:
-      - "patch"
-      - "fix"
-      - "bug"
-      - "chore"
-      - "docs"
-      - "ci"
-  default: "patch"
-
-exclude-labels:
-  - "skip-changelog"
 
 template: |
   ## Changes
