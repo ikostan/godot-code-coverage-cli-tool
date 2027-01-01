@@ -208,6 +208,8 @@ func _find(text: String, from: int) -> int:
 	for index in range(from, _tokens.size()):
 		if _tokens[index].depth < depth:
 			return -1
+		if _tokens[index].depth == depth and _tokens[index].text == ";":
+			return -1
 		if _tokens[index].depth == depth and _tokens[index].text == text:
 			return index
 	return -1
