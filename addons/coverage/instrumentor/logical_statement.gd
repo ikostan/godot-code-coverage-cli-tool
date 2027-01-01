@@ -9,6 +9,8 @@ const BLOCK_KEYWORDS: Array[String] = [
 ]
 const WORD_CHARACTERS := "abcdefghijklmnopqrstuvwxyz0123456789_"
 const CLOSING_BRACKETS := {")": "(", "]": "[", "}": "{"}
+## A word right after one of these is a node name: `$func`, `%func`, `$A/func`.
+const NODE_PATH_PREFIXES: Array[String] = ["$", "%", "/"]
 
 ## First and last line with code (1-based), or 0 for an empty statement.
 var first_line: int = 0
@@ -57,8 +59,9 @@ func open_bracket_line() -> int:
 	return 0 if _open_brackets.is_empty() else _open_brackets[0].line
 
 
-## Line of the first compound statement with its body on the same logical line,
-## or 0. The line is the one with the header's colon.
+## Line of the first keyword header (see [constant BLOCK_KEYWORDS]) with its body
+## on the same logical line, or 0. The line is the one with the header's colon.
+## Match patterns and property accessors are left to the classifier.
 func one_line_compound_line() -> int:
 	var starts := _simple_statement_starts()
 	for start in starts:
@@ -178,7 +181,8 @@ func _find_lambda_colons() -> Array[int]:
 	for start in _simple_statement_starts():
 		declarations.append(_find_keyword(start))
 	for index in _tokens.size():
-		if _tokens[index].text == "func" and not declarations.has(index):
+		var is_node_name := NODE_PATH_PREFIXES.has(_text(index - 1))
+		if _tokens[index].text == "func" and not is_node_name and not declarations.has(index):
 			var colon := _find(":", index)
 			if colon != -1:
 				colons.append(colon)

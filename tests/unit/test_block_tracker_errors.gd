@@ -34,6 +34,10 @@ var cases = [
 	["var a = '''x\n'''\n", UNSUPPORTED, 1, MULTI_LINE_STRING],
 	['var a = "x\ny"\n', UNSUPPORTED, 1, MULTI_LINE_STRING],
 	['var a = "x\\\ny"\n', UNSUPPORTED, 1, MULTI_LINE_STRING],
+	# In Godot the next quote ends the string, also inside what looks like a
+	# comment or another string.
+	['var a = "x\nvar b # "\n', UNSUPPORTED, 1, MULTI_LINE_STRING],
+	["var a = \"x\nvar b = \" + 'y'\n", UNSUPPORTED, 1, MULTI_LINE_STRING],
 	# Compound statement on one line.
 	["func f(): return 1\n", UNSUPPORTED, 1, COMPOUND],
 	["static func f() -> int: return 1\n", UNSUPPORTED, 1, COMPOUND],

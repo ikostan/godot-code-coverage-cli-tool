@@ -23,6 +23,11 @@ extends RefCounted
 ## [br]- a string that is never closed
 ## [br]- a closing bracket with no opener
 ##
+## `match` with its patterns, and properties with accessors, are not refused here,
+## also when a pattern or accessor has its body on the same line. They are
+## classification errors (Contract §4.2, §8), so the line classifier refuses them.
+## Until it has run, a result without an error does not mean the file is supported.
+##
 ## When a file has several errors, the one on the lowest line is returned. Two
 ## errors on the same line are returned in a fixed order.
 

@@ -82,7 +82,13 @@ var structure_cases = [
 	["class A:\n  func f():\n    pass\n  var a\n", "TCFC", "CF.."],
 	# Words that only contain a keyword.
 	["var iffy = 1\nvar funcs = {1: 2}\nclass_name Classy\n", "TTT", "..."],
+	# With the body on the same line they open nothing. The classifier still sees
+	# the `match` or property header above them.
+	["func f(a):\n\tmatch a:\n\t\t1: return 1\n\t\t_: return 2\n", "TFFF", "FB.."],
+	["var a: int:\n\tget: return 1\n\tset(v): a = v\n", "TTT", "B.."],
 	# A node named like a keyword is not a lambda.
+	["func f():\n\tvar a = {$func: 1, %func: 2, $A/func: 3}\n", "TF", "F."],
+	["func f():\n\tvar a = $func; var b: int = 1\n", "TF", "F."],
 	["func f():\n\tvar a = str($func) if {1: 2} else 3\n", "TF", "F."],
 	["var a = 1;\n", "T", "."],
 	["func f():\n\tvar a = 1; var b = 2\n", "TF", "F."],
@@ -98,7 +104,8 @@ var continuation_cases = [
 	["var a = 1 + \\\n\t# c\n\n\t2\nvar b\n", [1, 1, 1, 1, 5]],
 	# A backslash in a comment or a string does not continue the line.
 	["var a = 1 # \\\nvar b = '\\\\'\nvar c\n", [1, 2, 3]],
-	["var a = 1 + \\", [1]],
+	# Godot accepts a backslash before the end of the file.
+	["var a = 1 \\\n", [1]],
 ]
 
 
