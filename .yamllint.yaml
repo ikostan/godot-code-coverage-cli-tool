@@ -2,8 +2,6 @@
 # yamllint — Linter for YAML files
 # https://www.mankier.com/1/yamllint#Table_of_Contents-Configuration
 ignore: |
-  deprecated/
-  generated_configs/
   vendor/*.yaml
   contrib/
   addons/gut/
