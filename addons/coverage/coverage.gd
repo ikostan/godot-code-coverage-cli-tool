@@ -323,7 +323,6 @@ class ScriptCoverageCollector:
 		var collector_var := "__cl__"
 		var lines := script.source_code.split("\n")
 		var indent_stack := []
-		var ld_stack := []
 		var write_var := false
 		var state: int = Indent.State.NONE
 		var next_state: int = Indent.State.NONE
@@ -490,7 +489,7 @@ func _finalize(print_verbosity := 0):
 	print(script_coverage(print_verbosity))
 
 
-func get_coverage_collector(script_name: String) -> ScriptCoverageCollector:
+func get_coverage_collector(script_name: String):
 	var result = coverage_collectors[script_name] if script_name in coverage_collectors else null
 	if result:
 		result.maybe_process_queue()
@@ -538,7 +537,6 @@ func coverage_passing() -> bool:
 func script_coverage(verbosity := 0):
 	var result = PackedStringArray()
 	var coverage_count := 0
-	var coverage_lines := 0
 	var coverage_percent := coverage_percent()
 	var pass_fail := ""
 	if _coverage_target_total != INF:
