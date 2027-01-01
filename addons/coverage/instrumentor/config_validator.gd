@@ -13,8 +13,12 @@ const PLACEHOLDER_PATTERN := "\\{[^{}]*\\}"
 
 
 ## Returns null when the configuration is valid, otherwise the first failure in
-## this order: empty template, unknown placeholder, missing {line}.
+## this order: null configuration, empty template, unknown placeholder, missing
+## {line}.
 static func validate(request: InstrumentationRequest) -> InstrumentationError:
+	if request.config == null:
+		return _error(request, "config is null")
+
 	var template := request.config.hit_recorder_expression
 	if template.is_empty():
 		return _error(request, "hit_recorder_expression is empty")

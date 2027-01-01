@@ -79,6 +79,13 @@ func test_invalid_template_is_rejected_when_disabled(
 	_assert_rejected(request, case[1])
 
 
+func test_null_config_is_rejected() -> void:
+	var request = InstrumentationRequest.new()
+	request.script_path = SCRIPT_PATH
+	request.config = null
+	_assert_rejected(request, "config is null")
+
+
 func test_corpus_invalid_config_entry_matches_its_golden() -> void:
 	var overrides = _json(INVALID_CONFIG_DIR + "/config.json")
 	var golden = _json(INVALID_CONFIG_DIR + "/expected.error.json")
