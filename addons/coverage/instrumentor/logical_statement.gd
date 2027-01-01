@@ -77,10 +77,12 @@ func one_line_compound_line() -> int:
 
 ## Line of the first lambda with its body on its header line, or 0.
 func one_line_lambda_line() -> int:
+	var earliest_line := 0
 	for colon in _find_lambda_colons():
 		if colon != _tokens.size() - 1:
-			return _tokens[colon].line
-	return 0
+			var line := _tokens[colon].line
+			earliest_line = line if earliest_line == 0 else mini(earliest_line, line)
+	return earliest_line
 
 
 ## True for a `func` declaration without a name or without a body, such as an
