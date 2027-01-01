@@ -9,8 +9,8 @@ const BLOCK_KEYWORDS: Array[String] = [
 ]
 const WORD_CHARACTERS := "abcdefghijklmnopqrstuvwxyz0123456789_"
 const CLOSING_BRACKETS := {")": "(", "]": "[", "}": "{"}
-## A word right after one of these is a node name: `$func`, `%func`, `$A/func`.
-const NODE_PATH_PREFIXES: Array[String] = ["$", "%", "/"]
+## Words that can follow a complete expression, so none of them is a lambda's name.
+const OPERATOR_WORDS: Array[String] = ["and", "or", "not", "in", "is", "as", "if", "else"]
 
 ## First and last line with code (1-based), or 0 for an empty statement.
 var first_line: int = 0
@@ -77,10 +77,12 @@ func one_line_compound_line() -> int:
 
 ## Line of the first lambda with its body on its header line, or 0.
 func one_line_lambda_line() -> int:
+	var earliest_line := 0
 	for colon in _find_lambda_colons():
 		if colon != _tokens.size() - 1:
-			return _tokens[colon].line
-	return 0
+			var line := _tokens[colon].line
+			earliest_line = line if earliest_line == 0 else mini(earliest_line, line)
+	return earliest_line
 
 
 ## True for a `func` declaration without a name or without a body, such as an
@@ -181,12 +183,22 @@ func _find_lambda_colons() -> Array[int]:
 	for start in _simple_statement_starts():
 		declarations.append(_find_keyword(start))
 	for index in _tokens.size():
-		var is_node_name := NODE_PATH_PREFIXES.has(_text(index - 1))
-		if _tokens[index].text == "func" and not is_node_name and not declarations.has(index):
+		if _is_lambda(index) and not declarations.has(index):
 			var colon := _find(":", index)
 			if colon != -1:
 				colons.append(colon)
 	return colons
+
+
+# True for a `func` followed by its parameter list, with or without a name. A node
+# named func (`$func`, `%func`) never is, because Godot does not allow a call there.
+func _is_lambda(index: int) -> bool:
+	if _text(index) != "func":
+		return false
+	var has_name := (
+		_text(index + 1).is_valid_unicode_identifier() and not OPERATOR_WORDS.has(_text(index + 1))
+	)
+	return _text(index + 2 if has_name else index + 1) == "("
 
 
 # Index of the next `text` at the same depth as token `from` and inside the same

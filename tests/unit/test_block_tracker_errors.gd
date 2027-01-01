@@ -58,6 +58,10 @@ var cases = [
 	["var f = func(): return 1\n", UNSUPPORTED, 1, ONE_LINE_LAMBDA],
 	["func f(arr):\n\tif arr.any(func(x): return x):\n\t\tpass\n", UNSUPPORTED, 2, ONE_LINE_LAMBDA],
 	["func f(g = func(): return 1):\n\tpass\n", UNSUPPORTED, 1, ONE_LINE_LAMBDA],
+	# After an operator that also starts or separates a node path.
+	['var a = "%s" % func(): return 1\n', UNSUPPORTED, 1, ONE_LINE_LAMBDA],
+	['var a = "%s" %func g(b): return b\n', UNSUPPORTED, 1, ONE_LINE_LAMBDA],
+	["var a = 1 / func(): return 1\n", UNSUPPORTED, 1, ONE_LINE_LAMBDA],
 	# A function without a body.
 	["@abstract class A:\n\t@abstract func f() -> int\n", UNSUPPORTED, 2, INCOMPLETE_FUNCTION],
 	["var a; @abstract func f()\n", UNSUPPORTED, 1, INCOMPLETE_FUNCTION],
@@ -90,6 +94,8 @@ var precedence_cases = [
 	['func f(x):\n\tif x: x = \\\n\t\t"a\n', UNSUPPORTED, 2, COMPOUND],
 	["func f(x):\n\tif x: x = \\\n\t\t1)\n", UNSUPPORTED, 2, COMPOUND],
 	["func f(x):\n\tif x: x = \\\n\t\t[\n\t\t]\n", UNSUPPORTED, 2, COMPOUND],
+	["func () \\\n\t\t: pass\n", UNSUPPORTED, 1, INCOMPLETE_FUNCTION],
+	["var f = func(g = func(): return 1) \\\n\t\t: return g\n", UNSUPPORTED, 1, ONE_LINE_LAMBDA],
 	# An unfinished statement is not blamed for what the string error hides.
 	['func f() \\\n\t"a\n', INVALID, 2, UNTERMINATED],
 	['var a = max(1, \\\n\t"a\n', INVALID, 2, UNTERMINATED],

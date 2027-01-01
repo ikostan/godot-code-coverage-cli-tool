@@ -89,6 +89,9 @@ var structure_cases = [
 	# A node named like a keyword is not a lambda.
 	["func f():\n\tvar a = {$func: 1, %func: 2, $A/func: 3}\n", "TF", "F."],
 	["func f():\n\tvar a = $func; var b: int = 1\n", "TF", "F."],
+	["func f(b):\n\tvar a = {$func in (b): 1, %func if (b) else 2: 3}\n", "TF", "F."],
+	# A lambda after an operator that also starts a node path.
+	['var a = "%s" % func():\n\treturn 1\n', "TL", "L."],
 	["func f():\n\tvar a = str($func) if {1: 2} else 3\n", "TF", "F."],
 	["var a = 1;\n", "T", "."],
 	["func f():\n\tvar a = 1; var b = 2\n", "TF", "F."],
