@@ -116,6 +116,7 @@ var class_body_filler_cases = [
 	["class A extends Node:\n\tpass # c\nvar a = 1\n", "SNE"],
 	["pass\n", "N"],
 	['\'note\'\n"note"\n"""note"""\n', "NNN"],
+	['r\'note\'\nr"note"\nclass A:\n\tr"""note"""\n', "NNSN"],
 	["pass; var a = 1\n", "E"],
 	[";\n", "N"],
 ]
@@ -151,6 +152,7 @@ var refused_cases = [
 	["func f(b):\n\tmatch b:\n\t\t1:\n\t\t\tpass\nvar a: get = g\n", 2, MATCH],
 	# Statements that Godot does not allow there either.
 	["var a\nprint(a)\n", 2, UNRECOGNIZED],
+	["var r\nr = 'a'\n", 2, UNRECOGNIZED],
 	["class A:\n\ta = 1\n", 2, UNRECOGNIZED],
 	["if true:\n\tpass\n", 1, UNRECOGNIZED],
 	["class A:\n\tvar a\n\tfor i in 3:\n\t\tpass\n", 3, UNRECOGNIZED],

@@ -138,9 +138,13 @@ func simple_statement_starts() -> Array[int]:
 
 
 ## First token of the simple statement after any annotations and `static`, or ""
-## when it has only annotations. For a string literal this is its quote.
+## when it has only annotations. For a string literal, also a raw one, this is its
+## quote.
 func keyword_at(start: int) -> String:
-	var text := _text(_find_keyword(start))
+	var index := _find_keyword(start)
+	if _text(index) == "r" and _text(index + 1) in ['"', "'"]:
+		index += 1
+	var text := _text(index)
 	return "" if text == ";" else text
 
 
