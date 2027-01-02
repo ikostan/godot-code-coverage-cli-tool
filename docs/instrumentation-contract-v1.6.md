@@ -1,12 +1,13 @@
-# Instrumentation Contract v1.5
+# Instrumentation Contract v1.6
 
 <!-- markdownlint-disable MD001 MD036 MD013 MD033 table-column-style -->
 
 *(Godot 4.x CLI Code Coverage Tool – Pure Source Instrumentor)*
 
 **Status**: Fully Implementation-Locked
-**Contract Version**: `1.5`
-**Date**: 2026-11-19
+**Contract Version**: `1.6`
+**Date**: 2027-01-01
+**Changes from v1.5**: Fixed outcomes for constructs found while building the block tracker (§4.2, §8): multi-line strings of every quote style, functions without a body, blocks after a semicolon, blank and comment lines inside a continuation, several simple statements on one line, and two more malformed-source cases. String escape rule stated (§4.1). See §14.1.
 **Changes from v1.4**: Bracket-continuation refusal (§4.1), fixed outcomes for constructs outside the seed corpus (§4.2), `emit_function_metadata = false` (§3.4, §7), validation order and pinned `reason` strings for `hit_recorder_expression` (§3.3), error precedence (§8), and the final-newline rule for line splitting (§9.1). See §14.1.
 **Changes from v1.2 (in v1.4)**: Golden-test artifact structure only (§13): one directory per corpus entry, and an optional `config.json` artifact for per-entry configuration overrides. No change to classification, mapping, metadata meaning, or error semantics. See §14.1.
 **Changes from v1.1 (in v1.2)**: Resolved remaining ambiguities in disabled-instrumentation behaviour, template validation ordering, and `{path}` substitution safety.
@@ -129,7 +130,7 @@ CoverageCollector.record("{path}", {line})
 
 #### 3.4 `emit_function_metadata`
 
-- `true` → `functions` lists the named functions and methods of the source (§7).
+- `true` → `functions` lists the named functions and methods of the source (§7). A named lambda is not listed in `functions`.
 - `false` → function metadata extraction is bypassed, and `functions` is an empty array.
 
 The `functions` field is always present in a successful `InstrumentationResult`, whatever this flag's value.
@@ -159,6 +160,8 @@ After string literals and comments are stripped, if bracket depth (`()`, `[]`, `
 
 This applies regardless of `enable_instrumentation`. Backslash (`\`) continuation remains supported. Bracket continuation is deferred to the Seed Corpus Specification's `bracket_continuation.gd` stretch entry.
 
+In every string form, including raw strings (`r"…"`), a backslash pairs with the character after it, as in Godot. So `\"` does not end a string, but the last quote in `"a\\"` does.
+
 #### 4.2 Constructs outside the seed corpus
 
 Each construct below has a fixed outcome. An implementation must not decide one of its own.
@@ -174,13 +177,19 @@ Each construct below has a fixed outcome. An implementation must not decide one 
 | `class_name`, `@tool`, annotation on its own line                      | `structural`                                        |
 | property with `get` / `set` accessors                                  | `UNSUPPORTED_SYNTAX`                                |
 | compound statement on one line, including a lambda whose body is on its header line (`func f(): return 1`, `if x: return`, `arr.map(func(x): return x * 2)`) | `UNSUPPORTED_SYNTAX` (one line hit cannot show whether the lambda body ran) |
-| triple-quoted multi-line string                                        | `UNSUPPORTED_SYNTAX`                                |
+| block header or multi-line lambda after a semicolon (`x = 1; if x:`)   | `UNSUPPORTED_SYNTAX` (the line is both a header and a separate statement) |
+| several simple statements on one line (`a = 1; b = 2`)                 | `executable` if any of them is, otherwise the classification of the first |
+| blank or comment line inside a backslash continuation                  | `non_executable` (not `structural`)                 |
+| string over several lines, in any quote style (`"…"`, `'…'`, `"""…"""`, `'''…'''`) | `UNSUPPORTED_SYNTAX`              |
+| `func` without a body (`@abstract func f()`)                           | `UNSUPPORTED_SYNTAX`                                |
 
 Malformed source returns `INVALID_SOURCE`:
 
 - mixed tab/space indentation
 - a dedent that matches no open block
-- an unterminated string literal
+- an indent that no block header opens
+- a block header with no indented body
+- an unterminated string literal (one that no later line closes)
 - a closing bracket with no opener
 
 ---
@@ -243,7 +252,7 @@ Preserving "error / exception behaviour" (§11) refers to semantic behaviour onl
 class_name InstrumentationResult
 extends RefCounted
 
-var contract_version: String = "1.5"
+var contract_version: String = "1.6"
 var script_path: String
 var original_source: String
 var instrumented_source: String
@@ -295,7 +304,7 @@ enum InstrumentationStatus {
 **Error precedence.** A failed transformation returns exactly one error. When the source and configuration contain several, the error returned is chosen in this order:
 
 1. Configuration errors (§3.3). Configuration is validated before any source line is analysed, so these always have `original_line = -1`.
-2. Block-tracker errors: bracket continuation (§4.1), triple-quoted multi-line strings, one-line compound statements (§4.2), and `INVALID_SOURCE` (§4.2).
+2. Block-tracker errors: bracket continuation (§4.1), multi-line strings, one-line compound statements, blocks after a semicolon, functions without a body (§4.2), and `INVALID_SOURCE` (§4.2).
 3. Classification errors: `match` and properties with `get` / `set` accessors (§4.2).
 
 A block-tracker error is returned even when a classification error is on an earlier line. Within each stage, the error with the lowest `original_line` is returned.
@@ -443,12 +452,23 @@ The corpus defaults differ from the Contract §3 defaults in two fields:
 
 ### 14. Versioning
 
-- Document version: **1.5**
-- Every successful `InstrumentationResult` exposes `contract_version = "1.5"`.
+- Document version: **1.6**
+- Every successful `InstrumentationResult` exposes `contract_version = "1.6"`.
 - Any change to classification, mapping, metadata meaning, unsupported-syntax behaviour, or instrumentation guarantees requires a new contract version.
 - Any change to golden-test artifact structure (§13) also requires a new contract version.
 
 #### 14.1 Version notes
+
+**v1.6** — constructs found while building the block tracker (#11):
+
+- §4.1: a backslash pairs with the character after it, in raw strings too, so `\"` does not end a string.
+- §4.2: the multi-line string refusal covers every quote style, not only triple quotes.
+- §4.2: fixed outcomes for functions without a body, blocks after a semicolon, several simple statements on one line, and blank or comment lines inside a backslash continuation.
+- §4.2: an indent that no header opens, and a header with no indented body, return `INVALID_SOURCE`.
+- §8: the new refusals belong to the block-tracker stage.
+- §3.4: a named lambda is not listed in `functions`.
+
+The seed corpus sources, line numbers and classifications are unchanged.
 
 **v1.5** — unsupported-syntax behaviour, classification of constructs outside the seed corpus, and configuration validation:
 
@@ -479,6 +499,6 @@ This principle is non-negotiable.
 
 ---
 
-**End of Instrumentation Contract v1.5**
+**End of Instrumentation Contract v1.6**
 
 <!-- markdownlint-enable MD001 MD036 MD013 MD033 table-column-style -->
