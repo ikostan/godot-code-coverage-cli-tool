@@ -16,8 +16,13 @@ extends RefCounted
 ##   it has the classification of the first.
 ##
 ## [b]Refusals.[/b] The whole file is refused with UNSUPPORTED_SYNTAX for `match`,
-## for a property with accessors (Contract §4.2), and for a statement that Godot
-## does not allow where it is. INVALID_SOURCE only comes from the block tracker.
+## for a property with accessors (Contract §4.2), and for a statement outside a
+## function that is not a declaration. INVALID_SOURCE only comes from the block
+## tracker.
+##
+## This is not a full syntax check. Source that Godot rejects for another reason,
+## such as `break` outside a loop, can still be classified. It never runs, so no
+## coverage is reported for it.
 
 ## The classifications, as written in the metadata (Contract §6).
 const EXECUTABLE := "executable"
@@ -45,6 +50,8 @@ const BY_KEYWORD := {
 	"const": NON_EXECUTABLE,
 	"enum": NON_EXECUTABLE,
 }
+## Block headers that are only allowed inside a function.
+const CONTROL_FLOW: Array[String] = ["if", "elif", "else", "for", "while"]
 ## Statements that Godot allows directly in a class body, where nothing runs them:
 ## `pass`, and a string literal used as a comment.
 const CLASS_BODY_FILLERS: Array[String] = ["pass", '"', "'"]
@@ -122,15 +129,18 @@ static func _find_refusal(
 		return REASON_MATCH
 	if keyword == "var":
 		return REASON_ACCESSORS if statement.has_accessors(start) else ""
-	if BY_KEYWORD.has(keyword):
-		return ""
-	# What is left is a statement that runs, or a filler. It opens no block, and only
-	# a filler can be outside a function.
-	if _opens(state, InstrumentationBlockScope.Kind.BLOCK):
-		return REASON_UNRECOGNIZED
-	if not state.scope.is_function_body() and not CLASS_BODY_FILLERS.has(keyword):
-		return REASON_UNRECOGNIZED
-	return ""
+	var is_in_function := state.scope.is_function_body()
+	var is_allowed := true
+	if CONTROL_FLOW.has(keyword):
+		is_allowed = is_in_function
+	elif not BY_KEYWORD.has(keyword):
+		# What is left is a statement that runs, or a filler. It opens no block, and
+		# only a filler can be outside a function.
+		is_allowed = (
+			not _opens(state, InstrumentationBlockScope.Kind.BLOCK)
+			and (is_in_function or CLASS_BODY_FILLERS.has(keyword))
+		)
+	return "" if is_allowed else REASON_UNRECOGNIZED
 
 
 # Only valid when _find_error found nothing.

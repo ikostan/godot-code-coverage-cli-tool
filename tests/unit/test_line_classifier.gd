@@ -152,6 +152,9 @@ var refused_cases = [
 	# Statements that Godot does not allow there either.
 	["var a\nprint(a)\n", 2, UNRECOGNIZED],
 	["class A:\n\ta = 1\n", 2, UNRECOGNIZED],
+	["if true:\n\tpass\n", 1, UNRECOGNIZED],
+	["class A:\n\tvar a\n\tfor i in 3:\n\t\tpass\n", 3, UNRECOGNIZED],
+	["while true:\n\tpass\n", 1, UNRECOGNIZED],
 	["func f():\n\ta:\n\t\tpass\n", 2, UNRECOGNIZED],
 ]
 
