@@ -3,6 +3,8 @@ extends RefCounted
 ## One logical statement: a line plus its backslash continuations.
 ## [InstrumentationBlockTracker] uses it to find unbalanced brackets, one-line
 ## compound statements and the block the statement opens.
+## [InstrumentationLineClassifier] uses it to read the keyword, the initializer and
+## the accessors of each simple statement.
 
 const BLOCK_KEYWORDS: Array[String] = [
 	"if", "elif", "else", "for", "while", "match", "class", "func"
@@ -63,7 +65,7 @@ func open_bracket_line() -> int:
 ## on the same logical line, or 0. The line is the one with the header's colon.
 ## Match patterns and property accessors are left to the classifier.
 func one_line_compound_line() -> int:
-	var starts := _simple_statement_starts()
+	var starts := simple_statement_starts()
 	for start in starts:
 		var colon := _find_header_colon(start)
 		# After a semicolon even a header with an indented body is refused: the
@@ -88,7 +90,7 @@ func one_line_lambda_line() -> int:
 ## True for a `func` declaration without a name or without a body, such as an
 ## abstract function.
 func is_incomplete_function() -> bool:
-	for start in _simple_statement_starts():
+	for start in simple_statement_starts():
 		var keyword := _find_keyword(start)
 		if _text(keyword) != "func":
 			continue
@@ -122,6 +124,54 @@ func create_opened_scope(class_names: PackedStringArray) -> InstrumentationBlock
 	return InstrumentationBlockScope.new(kind, name, class_names, first_line, last_line)
 
 
+## Token index where each semicolon-separated simple statement starts. Pass one to
+## the methods below.
+func simple_statement_starts() -> Array[int]:
+	var starts: Array[int] = []
+	var at_start := true
+	for index in _tokens.size():
+		var is_separator := _tokens[index].text == ";" and _tokens[index].depth == 0
+		if at_start and not is_separator:
+			starts.append(index)
+		at_start = is_separator
+	return starts
+
+
+## First token of the simple statement after any annotations and `static`, or ""
+## when it has only annotations. For a string literal, also a raw one, this is its
+## quote.
+func keyword_at(start: int) -> String:
+	var index := _find_keyword(start)
+	if _text(index) == "r" and _text(index + 1) in ['"', "'"]:
+		index += 1
+	var text := _text(index)
+	return "" if text == ";" else text
+
+
+## Line of the token that [method keyword_at] returns. Only valid when there is one.
+func keyword_line_at(start: int) -> int:
+	return _tokens[_find_keyword(start)].line
+
+
+## True for a `var` declaration with an initializer.
+func has_initializer(start: int) -> bool:
+	return _find("=", _find_keyword(start)) != -1
+
+
+## True for a `var` declaration with `get` or `set`, on the same line or in an
+## indented block. Not valid for a statement that opens a lambda, because the
+## lambda's colon looks the same.
+func has_accessors(start: int) -> bool:
+	var keyword := _find_keyword(start)
+	var colon := _find(":", keyword)
+	if colon == keyword + 2:
+		# This colon starts the type or is part of `:=`, unless accessors follow it.
+		if _text(colon + 1) in ["", ";", "get", "set"]:
+			return true
+		colon = _find(":", colon + 1)
+	return colon != -1
+
+
 func _add_token(text: String, line: int) -> void:
 	if CLOSING_BRACKETS.has(text):
 		if _open_brackets.is_empty() or _open_brackets[-1].text != CLOSING_BRACKETS[text]:
@@ -133,18 +183,6 @@ func _add_token(text: String, line: int) -> void:
 	_tokens.append(token)
 	if CLOSING_BRACKETS.values().has(text):
 		_open_brackets.append(token)
-
-
-# Token indices where each semicolon-separated part starts.
-func _simple_statement_starts() -> Array[int]:
-	var starts: Array[int] = []
-	var at_start := true
-	for index in _tokens.size():
-		var is_separator := _tokens[index].text == ";" and _tokens[index].depth == 0
-		if at_start and not is_separator:
-			starts.append(index)
-		at_start = is_separator
-	return starts
 
 
 # Index of the first token after any annotations and `static`.
@@ -180,7 +218,7 @@ func _find_lambda_header() -> int:
 func _find_lambda_colons() -> Array[int]:
 	var colons: Array[int] = []
 	var declarations: Array[int] = []
-	for start in _simple_statement_starts():
+	for start in simple_statement_starts():
 		declarations.append(_find_keyword(start))
 	for index in _tokens.size():
 		if _is_lambda(index) and not declarations.has(index):
