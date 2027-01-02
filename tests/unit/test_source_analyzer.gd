@@ -60,6 +60,17 @@ func test_configuration_error_comes_before_source_errors() -> void:
 	_assert_error(error, INVALID_CONFIG, -1, "hit_recorder_expression is empty")
 
 
+func test_null_request_is_refused() -> void:
+	var error = InstrumentationSourceAnalyzer.analyze(null)
+	assert_true(error is InstrumentationError, "expected an error: request is null")
+	if not error is InstrumentationError:
+		return
+	assert_eq(error.status, INVALID_CONFIG)
+	assert_eq(error.original_line, -1)
+	assert_eq(error.reason, "request is null")
+	assert_eq(error.script_path, "")
+
+
 func test_null_config_is_refused() -> void:
 	var request = InstrumentationRequest.new()
 	request.source = SOURCE

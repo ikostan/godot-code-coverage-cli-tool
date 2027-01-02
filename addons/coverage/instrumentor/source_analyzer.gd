@@ -17,8 +17,15 @@ extends RefCounted
 
 
 ## Returns an [AnalysisResult], or an [InstrumentationError] when the request or
-## its source is refused. [param request] is not changed.
+## its source is refused. A null [param request] is refused as
+## INVALID_CONFIGURATION with an empty script path. [param request] is not
+## changed.
 static func analyze(request: InstrumentationRequest) -> RefCounted:
+	if request == null:
+		return InstrumentationError.new(
+			InstrumentationError.InstrumentationStatus.INVALID_CONFIGURATION, "", "request is null"
+		)
+
 	var config_error := InstrumentationConfigValidator.validate(request)
 	if config_error != null:
 		return config_error
