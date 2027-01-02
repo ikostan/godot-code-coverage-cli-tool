@@ -1,6 +1,6 @@
 extends GutTest
 
-# Line classification (#10), Instrumentation Contract v1.6 §4 and the General
+# Line classification (#10), Instrumentation Contract v1.7 §4 and the General
 # classification rules of the Seed Corpus Specification.
 #
 # Classifications are compared as one letter per original line: E executable,
@@ -98,6 +98,9 @@ var rule_cases = [
 	["enum E \\\n\t{ A }\nsignal a \\\n\t(b)\n", "NSNS"],
 	["var f = \\\n\tfunc():\n\t\treturn 1\n", "SSE"],
 	["\\\nvar a = 1\n", "ES"],
+	# A lambda as the initializer of a declaration, outside a function.
+	["class A:\n\t@export var f = func():\n\t\treturn 1\n", "SSE"],
+	["const F = func():\n\tpass\n", "SE"],
 	# Statements that start with a call, a literal, a node or an operator word.
 	[
 		"func f(a):\n\tawait a\n\tassert(a)\n\tbreakpoint\n\t'note'\n\t$A.b()\n\t%A.b = 1\n\t(a).b()\n",
@@ -119,6 +122,8 @@ var class_body_filler_cases = [
 	['r\'note\'\nr"note"\nclass A:\n\tr"""note"""\n', "NNSN"],
 	["pass; var a = 1\n", "E"],
 	[";\n", "N"],
+	["@warning_ignore('a') 'note'\n''\n\"\"\n", "NNN"],
+	["'note'; pass # c\n", "N"],
 ]
 
 # [source, expected line, expected reason]
@@ -158,6 +163,17 @@ var refused_cases = [
 	["class A:\n\tvar a\n\tfor i in 3:\n\t\tpass\n", 3, UNRECOGNIZED],
 	["while true:\n\tpass\n", 1, UNRECOGNIZED],
 	["func f():\n\ta:\n\t\tpass\n", 2, UNRECOGNIZED],
+	# A lambda does not make the statement around it a declaration.
+	["a = func():\n\tpass\n", 1, UNRECOGNIZED],
+	["class A:\n\ta = func():\n\t\tpass\n", 2, UNRECOGNIZED],
+	["print(1) if true else func():\n\tpass\n", 1, UNRECOGNIZED],
+	# A string that is part of an expression is not a comment.
+	['"x".to_upper()\n', 1, UNRECOGNIZED],
+	['r"x".to_upper()\n', 1, UNRECOGNIZED],
+	["class A:\n\t'x' + 'y'\n", 2, UNRECOGNIZED],
+	['"""x""".length()\n', 1, UNRECOGNIZED],
+	["'x' \\\n\t.length()\n", 1, UNRECOGNIZED],
+	["pass; 'x'.length()\n", 1, UNRECOGNIZED],
 ]
 
 # [source, expected status, expected line]. Contract §4.1 and §4.2 outcomes of the

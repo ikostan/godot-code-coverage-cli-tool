@@ -1,7 +1,7 @@
 extends GutTest
 
 # String and comment stripping for the block tracker (#11), Instrumentation
-# Contract v1.6 §4.1.
+# Contract v1.7 §4.1.
 
 # Every string form of GDScript, holding the characters that the tracker must not
 # mistake for code: [literal, what is left of it without the blanks].

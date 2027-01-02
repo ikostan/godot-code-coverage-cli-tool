@@ -52,9 +52,6 @@ const BY_KEYWORD := {
 }
 ## Block headers that are only allowed inside a function.
 const CONTROL_FLOW: Array[String] = ["if", "elif", "else", "for", "while"]
-## Statements that Godot allows directly in a class body, where nothing runs them:
-## `pass`, and a string literal used as a comment.
-const CLASS_BODY_FILLERS: Array[String] = ["pass", '"', "'"]
 
 
 ## Classifies the lines of [param tracked]. An error of the block tracker is
@@ -106,10 +103,13 @@ static func _read_statements(states: Array[InstrumentationLineState]) -> Diction
 static func _find_error(
 	statement: InstrumentationLogicalStatement, state: InstrumentationLineState, script_path: String
 ) -> InstrumentationError:
-	if _opens(state, InstrumentationBlockScope.Kind.LAMBDA):
-		return null
+	var opens_lambda := _opens(state, InstrumentationBlockScope.Kind.LAMBDA)
 	for start in statement.simple_statement_starts():
-		var reason := _find_refusal(statement, start, state)
+		var reason := (
+			_find_lambda_refusal(statement, start, state)
+			if opens_lambda
+			else _find_refusal(statement, start, state)
+		)
 		if not reason.is_empty():
 			return InstrumentationError.new(
 				InstrumentationError.InstrumentationStatus.UNSUPPORTED_SYNTAX,
@@ -118,6 +118,17 @@ static func _find_error(
 				statement.keyword_line_at(start)
 			)
 	return null
+
+
+# As _find_refusal, for a statement that opens a lambda. The lambda's colon looks
+# like the one of accessors, so only the kind of statement is checked: outside a
+# function it must be a declaration.
+static func _find_lambda_refusal(
+	statement: InstrumentationLogicalStatement, start: int, state: InstrumentationLineState
+) -> String:
+	var keyword := statement.keyword_at(start)
+	var is_declaration := keyword == "var" or BY_KEYWORD.has(keyword)
+	return "" if state.scope.is_function_body() or is_declaration else REASON_UNRECOGNIZED
 
 
 # Returns the reason to refuse the simple statement at `start`, or "".
@@ -138,7 +149,7 @@ static func _find_refusal(
 		# only a filler can be outside a function.
 		is_allowed = (
 			not _opens(state, InstrumentationBlockScope.Kind.BLOCK)
-			and (is_in_function or CLASS_BODY_FILLERS.has(keyword))
+			and (is_in_function or statement.is_filler(start))
 		)
 	return "" if is_allowed else REASON_UNRECOGNIZED
 

@@ -21,8 +21,8 @@ This project is moving to a different model: a **pure function** that takes GDSc
 
 The full behavioral contract for this instrumentor is specified in:
 
-- **[`docs/instrumentation-contract-v1.6.md`](docs/instrumentation-contract-v1.6.md)** — the frozen interface: input/output shapes, per-line classification rules (`executable` / `non_executable` / `structural`), determinism guarantees, and the fail-closed principle.
-- **[`docs/seed-corpus-specification-v1.7.md`](docs/seed-corpus-specification-v1.7.md)** — the golden-test corpus used to validate the instrumentor against the contract, serving as the strict acceptance test suite for Phase 1.
+- **[`docs/instrumentation-contract-v1.7.md`](docs/instrumentation-contract-v1.7.md)** — the frozen interface: input/output shapes, per-line classification rules (`executable` / `non_executable` / `structural`), determinism guarantees, and the fail-closed principle.
+- **[`docs/seed-corpus-specification-v1.8.md`](docs/seed-corpus-specification-v1.8.md)** — the golden-test corpus used to validate the instrumentor against the contract, serving as the strict acceptance test suite for Phase 1.
 
 ## Future Usage (Mockup)
 
@@ -43,19 +43,19 @@ godot --headless -s addons/coverage/cli.gd run-tests --export-lcov=coverage.info
 
 **Work in progress — the pure-source instrumentor is not yet implemented.**
 
-The Instrumentation Contract v1.6 and Seed Corpus Specification v1.7 are locked and implementation-ready.
+The Instrumentation Contract v1.7 and Seed Corpus Specification v1.8 are locked and implementation-ready.
 
-* [x] Define pure-source instrumentation contract v1.6
-* [x] Lock seed corpus specification v1.7
-* [ ] Materialize seed corpus under `tests/corpus/`
-* [ ] Implement Source Analyzer / Line Classifier
+* [x] Define pure-source instrumentation contract v1.7
+* [x] Lock seed corpus specification v1.8
+* [x] Materialize seed corpus under `tests/corpus/`
+* [x] Implement Source Analyzer / Line Classifier
 * [ ] Implement Instrumentation Transformer
 * [ ] Implement Runtime Hit Collector + Coverage Data Model
 * [ ] Implement LCOV Writer
 * [ ] Implement CLI Orchestrator
 * [ ] Add GUT test-runner integration (GUT is the only supported test runner)
 
-**Current focus:** materializing the seed corpus and implementing the pure Analyzer + Transformer against it.
+**Current focus:** implementing the pure-source Transformer on top of the Source Analyzer, against the seed corpus.
 
 A few legacy demo `.gd` files remain at the project root. They are **not** usage examples — they are temporary syntax material for the seed corpus and will be removed after Phase 1.
 
