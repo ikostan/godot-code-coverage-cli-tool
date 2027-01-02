@@ -47,15 +47,15 @@ The Instrumentation Contract v1.7 and Seed Corpus Specification v1.8 are locked 
 
 * [x] Define pure-source instrumentation contract v1.7
 * [x] Lock seed corpus specification v1.8
-* [ ] Materialize seed corpus under `tests/corpus/`
-* [ ] Implement Source Analyzer / Line Classifier
+* [x] Materialize seed corpus under `tests/corpus/`
+* [x] Implement Source Analyzer / Line Classifier
 * [ ] Implement Instrumentation Transformer
 * [ ] Implement Runtime Hit Collector + Coverage Data Model
 * [ ] Implement LCOV Writer
 * [ ] Implement CLI Orchestrator
 * [ ] Add GUT test-runner integration (GUT is the only supported test runner)
 
-**Current focus:** materializing the seed corpus and implementing the pure Analyzer + Transformer against it.
+**Current focus:** implementing the pure-source Transformer on top of the Source Analyzer, against the seed corpus.
 
 A few legacy demo `.gd` files remain at the project root. They are **not** usage examples — they are temporary syntax material for the seed corpus and will be removed after Phase 1.
 
