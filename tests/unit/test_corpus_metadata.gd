@@ -1,7 +1,7 @@
 extends GutTest
 
 # Validates the hand-derived expected.metadata.json goldens (#4) against
-# Instrumentation Contract v1.4 (§3.1, §3.2, §4, §6, §7) and the Seed Corpus
+# Instrumentation Contract v1.7 (§3.1, §3.2, §4, §6, §7) and the Seed Corpus
 # Specification. The tables below are restated by hand from the spec on
 # purpose: executable_lines and skipped_lines are each checked against their
 # own literal list, not only inferred from line_mappings.
@@ -10,6 +10,8 @@ extends GutTest
 # classification and hit_record_inserted only. instrumented_lines is not
 # predicted here; it is fixed by expected.instrumented.gd (#28) once #17
 # settles class-level injection.
+
+const CorpusConfig = preload("res://tests/helpers/corpus_config.gd")
 
 const CORPUS_DIR = "res://tests/corpus"
 const SPEC_DIR = "res://docs"
@@ -23,14 +25,6 @@ const TOP_LEVEL_KEYS = [
 const MAPPING_KEYS = ["original_line", "classification", "hit_record_inserted"]
 const FUNCTION_KEYS = ["name", "start_line", "end_line", "class_scope", "is_static"]
 const CLASS_NAMES = {"E": "executable", "N": "non_executable", "S": "structural"}
-
-# Seed Corpus Specification default configuration (Contract v1.4 §13.3).
-const CORPUS_DEFAULTS = {
-	"enable_instrumentation": true,
-	"include_non_executable": true,
-	"emit_function_metadata": true,
-	"hit_recorder_expression": "__coverage_hit({line})",
-}
 
 const SUCCESS_ENTRIES = [
 	"basic_statements",
@@ -256,14 +250,9 @@ func _golden(entry: String) -> Dictionary:
 	return data if data is Dictionary else {}
 
 
+# The corpus defaults with the entry's config.json applied.
 func _config(entry: String) -> Dictionary:
-	var config = CORPUS_DEFAULTS.duplicate()
-	var path = _path(entry, "config.json")
-	if FileAccess.file_exists(path):
-		var overrides = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if overrides is Dictionary:
-			config.merge(overrides, true)
-	return config
+	return CorpusConfig.merged(CorpusConfig.overrides_of("%s/%s" % [CORPUS_DIR, entry]))
 
 
 # Contract §9.1: split on "\n". A file's final "\n" terminates its last line;
