@@ -1,12 +1,16 @@
-# Seed Corpus Specification v1.7
+# Seed Corpus Specification v1.8
 
 <!-- markdownlint-disable MD001 MD036 MD013 MD033 table-column-style -->
 
 *(Final – ready for materialization)*
 
-**Matches**: Instrumentation Contract v1.6
+**Matches**: Instrumentation Contract v1.7
 
-**Changes from v1.6**:
+**Changes from v1.7**:
+
+- Contract references only. All source blocks, line numbers, classifications and goldens are unchanged, apart from `contract_version`.
+
+**Changes from v1.6 (in v1.7)**:
 
 - Contract references only. All source blocks, line numbers, classifications and goldens are unchanged, apart from `contract_version`.
 
@@ -111,7 +115,7 @@ The corpus defaults differ from the Contract §3 defaults in two fields:
 - **Precedence**: a lambda definition line is `structural` even when it is also a declaration with an initializer (`var f = func(...):`, `lambdas.gd` line 4).
 - An annotation on the same line as `var` follows the declaration rule (`@onready var label: Label = $Label` → `executable`).
 
-Constructs that no entry contains have the fixed outcomes of Contract v1.6 §4.1 and §4.2.
+Constructs that no entry contains have the fixed outcomes of Contract v1.7 §4.1 and §4.2.
 
 **FunctionMetadata rules**
 
@@ -540,7 +544,7 @@ func broken(v: int) -> int:
 
 **Failure mechanism (named)**:
 
-Bracket continuation (Contract v1.6 §4.1). Line 4 opens a `(` that is still open at the end of the line, because the lambda inside it continues on lines 5–6 and the bracket closes only on line 6. After string literals and comments are stripped, bracket depth is nonzero at the end of the logical line, so the block tracker refuses the file instead of guessing where the lambda body ends.
+Bracket continuation (Contract v1.7 §4.1). Line 4 opens a `(` that is still open at the end of the line, because the lambda inside it continues on lines 5–6 and the bracket closes only on line 6. After string literals and comments are stripped, bracket depth is nonzero at the end of the logical line, so the block tracker refuses the file instead of guessing where the lambda body ends.
 
 > **Note for future revision**: Once bracket continuation is implemented (see the `bracket_continuation.gd` stretch entry), this sub-case no longer fails and needs a replacement construct.
 

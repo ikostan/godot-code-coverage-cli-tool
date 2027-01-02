@@ -1,6 +1,6 @@
 extends GutTest
 
-# Line classification (#10), Instrumentation Contract v1.6 §4 and the General
+# Line classification (#10), Instrumentation Contract v1.7 §4 and the General
 # classification rules of the Seed Corpus Specification.
 #
 # Classifications are compared as one letter per original line: E executable,

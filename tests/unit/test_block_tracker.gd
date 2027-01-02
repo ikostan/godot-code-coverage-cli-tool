@@ -1,6 +1,6 @@
 extends GutTest
 
-# Per-line state of the block tracker (#11), Instrumentation Contract v1.6 §9.1
+# Per-line state of the block tracker (#11), Instrumentation Contract v1.7 §9.1
 # and the line maps of the Seed Corpus Specification. The refusals are in
 # test_block_tracker_errors.gd.
 

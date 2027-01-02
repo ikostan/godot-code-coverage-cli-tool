@@ -1,6 +1,6 @@
 extends GutTest
 
-# Refusals of the block tracker (#11), Instrumentation Contract v1.6 §4.1, §4.2
+# Refusals of the block tracker (#11), Instrumentation Contract v1.7 §4.1, §4.2
 # and §8.
 
 const SCRIPT_PATH = "res://tests/corpus/example/source.gd"

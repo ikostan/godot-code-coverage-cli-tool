@@ -1,6 +1,6 @@
 extends GutTest
 
-# FunctionMetadata extraction (#12), Instrumentation Contract v1.6 §3.4 and §7
+# FunctionMetadata extraction (#12), Instrumentation Contract v1.7 §3.4 and §7
 # and the FunctionMetadata rules of the Seed Corpus Specification.
 #
 # Functions are compared as rows: [name, start_line, end_line, class_scope,

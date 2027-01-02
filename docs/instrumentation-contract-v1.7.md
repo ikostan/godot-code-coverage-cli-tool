@@ -1,14 +1,15 @@
-# Instrumentation Contract v1.6
+# Instrumentation Contract v1.7
 
 <!-- markdownlint-disable MD001 MD036 MD013 MD033 table-column-style -->
 
 *(Godot 4.x CLI Code Coverage Tool – Pure Source Instrumentor)*
 
 **Status**: Fully Implementation-Locked
-**Contract Version**: `1.6`
+**Contract Version**: `1.7`
 **Date**: 2027-01-01
-**Changes from v1.5**: Fixed outcomes for constructs found while building the block tracker (§4.2, §8): multi-line strings of every quote style, functions without a body, blocks after a semicolon, blank and comment lines inside a continuation, several simple statements on one line, and two more malformed-source cases. String escape rule stated (§4.1). See §14.1.
-**Changes from v1.4**: Bracket-continuation refusal (§4.1), fixed outcomes for constructs outside the seed corpus (§4.2), `emit_function_metadata = false` (§3.4, §7), validation order and pinned `reason` strings for `hit_recorder_expression` (§3.3), error precedence (§8), and the final-newline rule for line splitting (§9.1). See §14.1.
+**Changes from v1.6**: Fixed outcomes for statements outside a function (§4.2, §8): `pass` and a string literal used as a comment in a class body, a line with only a semicolon, any other statement there that is not a declaration, and an indented block with an unknown header. See §14.1.
+**Changes from v1.5 (in v1.6)**: Fixed outcomes for constructs found while building the block tracker (§4.2, §8): multi-line strings of every quote style, functions without a body, blocks after a semicolon, blank and comment lines inside a continuation, several simple statements on one line, and two more malformed-source cases. String escape rule stated (§4.1). See §14.1.
+**Changes from v1.4 (in v1.5)**: Bracket-continuation refusal (§4.1), fixed outcomes for constructs outside the seed corpus (§4.2), `emit_function_metadata = false` (§3.4, §7), validation order and pinned `reason` strings for `hit_recorder_expression` (§3.3), error precedence (§8), and the final-newline rule for line splitting (§9.1). See §14.1.
 **Changes from v1.2 (in v1.4)**: Golden-test artifact structure only (§13): one directory per corpus entry, and an optional `config.json` artifact for per-entry configuration overrides. No change to classification, mapping, metadata meaning, or error semantics. See §14.1.
 **Changes from v1.1 (in v1.2)**: Resolved remaining ambiguities in disabled-instrumentation behaviour, template validation ordering, and `{path}` substitution safety.
 
@@ -170,7 +171,12 @@ Each construct below has a fixed outcome. An implementation must not decide one 
 |------------------------------------------------------------------------|-----------------------------------------------------|
 | `for` / `while` header                                                 | `structural` (like `if`)                            |
 | `match` and its pattern lines                                          | `UNSUPPORTED_SYNTAX` (`match_patterns.gd` stretch)  |
-| `break`, `continue`, `pass`, `return`                                  | `executable`                                        |
+| `break`, `continue`, `pass`, `return` in a function or lambda body     | `executable`                                        |
+| `pass` directly in a class body or at top level                        | `non_executable` (nothing runs it, and no hit recorder can be inserted there) |
+| string literal used as a comment directly in a class body or at top level, also a raw string (`r"…"`) | `non_executable` |
+| line with only a semicolon                                             | `non_executable`                                    |
+| any other statement directly in a class body or at top level that is not a declaration (`print(1)`, `a = 1`, `if x:`) | `UNSUPPORTED_SYNTAX` |
+| indented block with an unknown header (`a:`)                           | `UNSUPPORTED_SYNTAX`                                |
 | `signal` declaration                                                   | `non_executable`                                    |
 | `const` declaration                                                    | `non_executable` (compile-time)                     |
 | single-line `enum`                                                     | `non_executable`                                    |
@@ -182,6 +188,8 @@ Each construct below has a fixed outcome. An implementation must not decide one 
 | blank or comment line inside a backslash continuation                  | `non_executable` (not `structural`)                 |
 | string over several lines, in any quote style (`"…"`, `'…'`, `"""…"""`, `'''…'''`) | `UNSUPPORTED_SYNTAX`              |
 | `func` without a body (`@abstract func f()`)                           | `UNSUPPORTED_SYNTAX`                                |
+
+The instrumentor is not a full syntax check. Source that Godot rejects for another reason, such as `break` outside a loop, may still be classified. Such a script does not compile, so no coverage is reported for it.
 
 Malformed source returns `INVALID_SOURCE`:
 
@@ -252,7 +260,7 @@ Preserving "error / exception behaviour" (§11) refers to semantic behaviour onl
 class_name InstrumentationResult
 extends RefCounted
 
-var contract_version: String = "1.6"
+var contract_version: String = "1.7"
 var script_path: String
 var original_source: String
 var instrumented_source: String
@@ -305,7 +313,7 @@ enum InstrumentationStatus {
 
 1. Configuration errors (§3.3). Configuration is validated before any source line is analysed, so these always have `original_line = -1`.
 2. Block-tracker errors: bracket continuation (§4.1), multi-line strings, one-line compound statements, blocks after a semicolon, functions without a body (§4.2), and `INVALID_SOURCE` (§4.2).
-3. Classification errors: `match` and properties with `get` / `set` accessors (§4.2).
+3. Classification errors: `match`, properties with `get` / `set` accessors, statements outside a function that are not declarations, and indented blocks with an unknown header (§4.2).
 
 A block-tracker error is returned even when a classification error is on an earlier line. Within each stage, the error with the lowest `original_line` is returned.
 
@@ -452,12 +460,22 @@ The corpus defaults differ from the Contract §3 defaults in two fields:
 
 ### 14. Versioning
 
-- Document version: **1.6**
-- Every successful `InstrumentationResult` exposes `contract_version = "1.6"`.
+- Document version: **1.7**
+- Every successful `InstrumentationResult` exposes `contract_version = "1.7"`.
 - Any change to classification, mapping, metadata meaning, unsupported-syntax behaviour, or instrumentation guarantees requires a new contract version.
 - Any change to golden-test artifact structure (§13) also requires a new contract version.
 
 #### 14.1 Version notes
+
+**v1.7** — statements outside a function, found while building the line classifier (#10):
+
+- §4.2: `pass` is `executable` only in a function or lambda body. Directly in a class body or at top level it is `non_executable`, because nothing runs it and Godot does not allow a function call there.
+- §4.2: a string literal used as a comment there, and a line with only a semicolon, are `non_executable`.
+- §4.2: any other statement there that is not a declaration, and an indented block with an unknown header, return `UNSUPPORTED_SYNTAX`.
+- §4.2: the instrumentor is not a full syntax check.
+- §8: the new refusals belong to the classification stage.
+
+The seed corpus sources, line numbers and classifications are unchanged.
 
 **v1.6** — constructs found while building the block tracker (#11):
 
@@ -499,6 +517,6 @@ This principle is non-negotiable.
 
 ---
 
-**End of Instrumentation Contract v1.6**
+**End of Instrumentation Contract v1.7**
 
 <!-- markdownlint-enable MD001 MD036 MD013 MD033 table-column-style -->
