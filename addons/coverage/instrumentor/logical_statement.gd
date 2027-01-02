@@ -11,6 +11,10 @@ const BLOCK_KEYWORDS: Array[String] = [
 ]
 const WORD_CHARACTERS := "abcdefghijklmnopqrstuvwxyz0123456789_"
 const CLOSING_BRACKETS := {")": "(", "]": "[", "}": "{"}
+## The whole text of a statement that Godot allows directly in a class body, where
+## nothing runs it: `pass`, or one string literal used as a comment. The contents
+## of a string are blanked, so only its quotes are left.
+const FILLERS: Array[String] = ["pass", '""', "''", '""""""', "''''''"]
 ## Words that can follow a complete expression, so none of them is a lambda's name.
 const OPERATOR_WORDS: Array[String] = ["and", "or", "not", "in", "is", "as", "if", "else"]
 
@@ -146,6 +150,19 @@ func keyword_at(start: int) -> String:
 		index += 1
 	var text := _text(index)
 	return "" if text == ";" else text
+
+
+## True when the simple statement at [param start], after any annotations, is one
+## of [constant FILLERS] and nothing else. A string can be raw.
+func is_filler(start: int) -> bool:
+	var index := _find_keyword(start)
+	if _text(index) == "r" and _text(index + 1) in ['"', "'"]:
+		index += 1
+	var text := ""
+	while index < _tokens.size() and not (_tokens[index].text == ";" and _tokens[index].depth == 0):
+		text += _tokens[index].text
+		index += 1
+	return FILLERS.has(text)
 
 
 ## Line of the token that [method keyword_at] returns. Only valid when there is one.
