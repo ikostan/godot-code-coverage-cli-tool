@@ -160,7 +160,7 @@ After string literals and comments are stripped, if bracket depth (`()`, `[]`, `
 
 This applies regardless of `enable_instrumentation`. Backslash (`\`) continuation remains supported. Bracket continuation is deferred to the Seed Corpus Specification's `bracket_continuation.gd` stretch entry.
 
-In every string form, including raw strings (`r"…"`), a backslash before a quote does not end the string, as in Godot.
+In every string form, including raw strings (`r"…"`), a backslash pairs with the character after it, as in Godot. So `\"` does not end a string, but the last quote in `"a\\"` does.
 
 #### 4.2 Constructs outside the seed corpus
 
@@ -461,7 +461,7 @@ The corpus defaults differ from the Contract §3 defaults in two fields:
 
 **v1.6** — constructs found while building the block tracker (#11):
 
-- §4.1: a backslash before a quote does not end a string, in raw strings too.
+- §4.1: a backslash pairs with the character after it, in raw strings too, so `\"` does not end a string.
 - §4.2: the multi-line string refusal covers every quote style, not only triple quotes.
 - §4.2: fixed outcomes for functions without a body, blocks after a semicolon, several simple statements on one line, and blank or comment lines inside a backslash continuation.
 - §4.2: an indent that no header opens, and a header with no indented body, return `INVALID_SOURCE`.
